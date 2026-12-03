@@ -1,0 +1,100 @@
+LAB 5: CONTAINERIZING APPLICATIONS WITH DOCKER & DOCKER COMPOSE
+Student: Samriddhi Rohit Yadav | PRN: 20230802037
+
+STEP 1-2: INSTALL & START DOCKER DESKTOP
+Download from https://www.docker.com/products/docker-desktop/
+Start Docker Desktop -> Wait for "Docker Desktop is running"
+
+STEP 3-4: VERIFY
+docker --version
+docker compose version
+
+STEP 5: CREATE PROJECT DIRECTORY
+mkdir docker-compose-lab
+cd docker-compose-lab
+
+STEP 6: CREATE FLASK APP
+nano app.py
+--- Content ---
+from flask import Flask
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "Welcome to Docker Containerization Lab!"
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
+--- End of file ---
+
+STEP 7: CREATE requirements.txt
+nano requirements.txt
+--- Content ---
+flask
+--- End of file ---
+
+STEP 8: CREATE DOCKERFILE
+nano Dockerfile
+--- Content ---
+FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app.py .
+EXPOSE 5000
+CMD ["python", "app.py"]
+--- End of file ---
+
+STEP 9: BUILD IMAGE
+docker build -t flask-docker-app .
+
+STEP 10: VERIFY IMAGE
+docker images
+
+STEP 11: RUN CONTAINER
+docker run -d -p 5000:5000 --name flask-container flask-docker-app
+
+STEP 12: VERIFY RUNNING CONTAINER
+docker ps
+
+STEP 13: ACCESS IN BROWSER
+Open: http://localhost:5000
+Expected: "Welcome to Docker Containerization Lab!"
+
+STEP 14: STOP & REMOVE CONTAINER
+docker stop flask-container
+docker rm flask-container
+
+STEP 15: CREATE compose.yaml
+nano compose.yaml
+--- Content ---
+services:
+  web:
+    build: .
+    container_name: flask-compose-app
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+--- End of file ---
+
+STEP 16: START WITH COMPOSE
+docker compose up -d
+
+STEP 17: VERIFY SERVICES
+docker compose ps
+
+STEP 18: VIEW LOGS
+docker compose logs
+
+STEP 19: ACCESS AGAIN
+Open: http://localhost:5000
+
+STEP 20: STOP & REMOVE WITH COMPOSE
+docker compose down
+
+STEP 21: VERIFY REMOVED
+docker ps -a
+Expected: Empty output
+
+STEP 22: REMOVE IMAGE
+docker rmi flask-docker-app

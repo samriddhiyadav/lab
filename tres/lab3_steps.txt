@@ -1,0 +1,80 @@
+LAB 3: WRITING ANSIBLE PLAYBOOKS FOR SERVER CONFIGURATION
+Student: Samriddhi Rohit Yadav | PRN: 20230802037
+
+!!! IMPORTANT FIX: The manual says yum, but Ubuntu uses apt !!!
+
+STEP 1: LAUNCH TWO UBUNTU EC2 INSTANCES
+- Instance 1: Ansible-Control-Node (Ubuntu 22.04, t2.micro)
+- Instance 2: Ansible-Managed-Node (Ubuntu 22.04, t2.micro)
+- Security Group: Allow SSH (22) and HTTP (80)
+
+STEP 2: SSH INTO CONTROL NODE
+ssh -i /path/to/your-key.pem ubuntu@<CONTROL_NODE_PUBLIC_IP>
+
+STEP 3: UPDATE PACKAGE REPOSITORY (FIXED)
+sudo apt update
+
+STEP 4: INSTALL ANSIBLE (FIXED)
+sudo apt install ansible -y
+
+STEP 5: VERIFY INSTALLATION
+ansible --version
+
+STEP 6: GENERATE SSH KEY
+ssh-keygen -t ed25519
+
+STEP 7: COPY PUBLIC KEY TO MANAGED NODE
+ssh-copy-id ubuntu@<TARGET_SERVER_IP>
+
+STEP 8: TEST SSH CONNECTIVITY
+ssh ubuntu@<TARGET_SERVER_IP>
+exit
+
+STEP 9: CREATE PROJECT DIRECTORY
+mkdir ansible-lab
+cd ansible-lab
+
+STEP 10: CREATE INVENTORY FILE
+nano inventory
+--- Content ---
+[webservers]
+target ansible_host=<TARGET_SERVER_IP> ansible_user=ubuntu
+--- End of file ---
+
+STEP 11: TEST CONNECTIVITY
+ansible -i inventory webservers -m ping
+Expected: "ping": "pong"
+
+STEP 12: WRITE PLAYBOOK (FIXED FOR UBUNTU)
+nano apache_setup.yml
+--- Content ---
+---
+- name: Configure Apache Web Server on Ubuntu
+  hosts: webservers
+  become: yes
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Install Apache2
+      apt:
+        name: apache2
+        state: present
+
+    - name: Ensure Apache service is running and enabled
+      service:
+        name: apache2
+        state: started
+        enabled: yes
+--- End of file ---
+
+STEP 13: EXECUTE PLAYBOOK
+ansible-playbook -i inventory apache_setup.yml
+Expected: failed=0
+
+STEP 14: VERIFY APACHE
+On Managed Node:
+sudo systemctl status apache2
+In browser: http://<TARGET_SERVER_IP>

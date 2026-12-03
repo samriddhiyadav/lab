@@ -1,0 +1,148 @@
+LAB 2: GIT WORKFLOW + CI/CD (GITHUB ACTIONS & GITLAB CI/CD)
+Student: Samriddhi Rohit Yadav | PRN: 20230802037
+
+PART 1: GIT SETUP
+git --version
+git config --global user.name "Samriddhi Rohit Yadav"
+git config --global user.email "samriddhiyadav24@gmail.com"
+git config --list
+
+PART 2: GITHUB REPOSITORY
+- Create public repo: devops-git-lab (with README)
+git clone https://github.com/samriddhiyadav/devops-git-lab.git
+cd devops-git-lab
+git status
+
+PART 3: DEVELOPMENT BRANCH
+git checkout -b development
+git branch
+--- Create index.html ---
+<!DOCTYPE html>
+<html>
+<head><title>DevOps Lab</title></head>
+<body>
+  <h1>Welcome to DevOps Lab</h1>
+  <p>This project demonstrates Git and CI/CD.</p>
+</body>
+</html>
+--- End of file ---
+git status
+git add .
+git commit -m "Add initial HTML page"
+git push -u origin development
+
+PART 4: FEATURE BRANCH
+git checkout -b feature/about-page
+--- Create about.html ---
+<!DOCTYPE html>
+<html>
+<head><title>About</title></head>
+<body>
+  <h1>About DevOps</h1>
+  <p>This page demonstrates Git branching.</p>
+</body>
+</html>
+--- End of file ---
+git add .
+git commit -m "Add about page"
+git push -u origin feature/about-page
+
+PART 5: GITHUB PULL REQUEST
+1. Open GitHub repo -> Compare & pull request for feature/about-page
+2. Base: development | Compare: feature/about-page
+3. Title: "Add About Page"
+4. Click: Create Pull Request -> Merge pull request -> Confirm merge
+
+PART 6: FORK WORKFLOW
+1. Open instructor's repository -> Fork -> Create fork
+git clone https://github.com/<your-username>/devops-git-lab.git
+cd devops-git-lab
+git checkout -b feature/student-info
+--- Create student.txt ---
+Name: Samriddhi Rohit Yadav
+Roll Number: 20230802037
+Course: B.Tech TY (CC)
+--- End of file ---
+git add student.txt
+git commit -m "Add student information"
+git push -u origin feature/student-info
+5. Open fork -> Compare & pull request
+6. Base: instructor's repo development | Compare: your feature/student-info
+
+PART 7: GITHUB ACTIONS
+mkdir -p .github/workflows
+nano .github/workflows/ci.yml
+--- Content ---
+name: DevOps CI
+on:
+  push:
+    branches: [ main, development ]
+  pull_request:
+    branches: [ main, development ]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      - name: Check Git Version
+        run: git --version
+      - name: Run Test
+        run: |
+          echo "Running CI Tests..."
+          test -f index.html
+          echo "All tests passed!"
+--- End of file ---
+git add .github/workflows/ci.yml
+git commit -m "Add GitHub Actions CI"
+git push
+Verify: GitHub -> Actions tab -> DevOps CI -> green checkmarks
+
+PART 8: GITLAB SETUP
+- Create blank public project: devops-gitlab-lab (no README)
+git remote add gitlab https://gitlab.com/<username>/devops-gitlab-lab.git
+git remote -v
+
+PART 9: PUSH TO GITLAB
+git push gitlab development
+
+PART 10: GITLAB FEATURE BRANCH
+git checkout -b feature/gitlab-page
+--- Create gitlab.html ---
+<!DOCTYPE html>
+<html>
+<head><title>GitLab CI/CD</title></head>
+<body>
+  <h1>GitLab CI/CD</h1>
+  <p>This page demonstrates GitLab CI/CD.</p>
+</body>
+</html>
+--- End of file ---
+git add .
+git commit -m "Add GitLab page"
+git push -u gitlab feature/gitlab-page
+
+PART 11: GITLAB MERGE REQUEST
+1. GitLab -> Merge Requests -> New merge request
+2. Source: feature/gitlab-page | Target: development
+3. Title: "Add GitLab Page"
+4. Click: Merge
+
+PART 12: GITLAB CI/CD
+nano .gitlab-ci.yml
+--- Content ---
+stages:
+  - test
+
+test_application:
+  stage: test
+  image: ubuntu:latest
+  script:
+    - echo "Running GitLab CI..."
+    - test -f index.html
+    - echo "All tests passed!"
+--- End of file ---
+git add .gitlab-ci.yml
+git commit -m "Add GitLab CI pipeline"
+git push gitlab development
+Verify: GitLab -> Build -> Pipelines -> Passed status

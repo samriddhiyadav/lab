@@ -1,0 +1,58 @@
+LAB 1: GIT WORKFLOW WITH BRANCHING, MERGING & PULL REQUESTS
+Student: Samriddhi Rohit Yadav | PRN: 20230802037
+
+STEP 1: CREATE GITHUB REPOSITORY
+- Go to GitHub -> New Repository
+- Name: CAD-Lab1
+- Visibility: Public
+- Check: Add a README file
+- Click: Create repository
+
+STEP 2: CONFIGURE GIT LOCALLY
+git config --global user.name "samriddhiyadav"
+git config --global user.email "samriddhiyadav24@gmail.com"
+git config user.name
+git config user.email
+
+STEP 3: CLONE REPOSITORY
+git clone https://github.com/samriddhiyadav/CAD-Lab1.git
+
+STEP 4: NAVIGATE & CHECK BRANCH
+cd CAD-Lab1
+git branch
+
+STEP 5: CREATE FEATURE BRANCH
+git checkout -b 20230802037
+git branch
+
+STEP 6: CREATE TEST FILE
+nano test.txt
+--- Content ---
+Name: Samriddhi Rohit Yadav
+PRN: 20230802037
+Year: 4th Year
+--- Save: Ctrl+O, Enter, Ctrl+X ---
+cat test.txt
+
+STEP 7: STAGE & COMMIT
+git add .
+git commit -m "Commiting test.txt in branch 20230802037"
+git log --oneline
+
+STEP 8: PUSH FEATURE BRANCH
+git push -u origin 20230802037
+
+STEP 9: SWITCH TO MAIN & PULL
+git checkout main
+git pull origin main
+git log --oneline
+
+STEP 10: MERGE FEATURE BRANCH
+git merge 20230802037
+
+STEP 11: PUSH UPDATED MAIN
+git push origin main
+
+STEP 12: DELETE FEATURE BRANCH
+git branch -d 20230802037
+git push origin --delete 20230802037
